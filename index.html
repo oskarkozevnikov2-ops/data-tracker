@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СкладУчет — Контроль товарных остатков</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Левый плавающий сайдбар -->
+    <aside class="main-nav" aria-label="Основная навигация">
+      <div>
+        <a href="#top" class="brand" id="brandLink">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">СкладУчет</span>
+        </a>
+
+        <div class="nav-section-label">Разделы</div>
+        <nav class="nav-pages" id="sidebarNav">
+          <button type="button" class="nav-btn active" data-view="all">
+            <span class="nav-btn-left">
+              <span class="icon" aria-hidden="true">🏠</span>
+              <span>Все товары</span>
+            </span>
+            <span class="nav-badge" id="navCountAll">0</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-view="low">
+            <span class="nav-btn-left">
+              <span class="icon" aria-hidden="true">⚠️</span>
+              <span>На исходе</span>
+            </span>
+            <span class="nav-badge danger" id="navCountLow">0</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-view="out">
+            <span class="nav-btn-left">
+              <span class="icon" aria-hidden="true">🚫</span>
+              <span>Нет в наличии</span>
+            </span>
+            <span class="nav-badge" id="navCountOut">0</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-view="ok">
+            <span class="nav-btn-left">
+              <span class="icon" aria-hidden="true">✅</span>
+              <span>В норме</span>
+            </span>
+            <span class="nav-badge" id="navCountOk">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-utilities">
+        <button type="button" id="sidebar-theme-toggle" class="nav-utility-btn" aria-label="Переключить тему">
+          <span class="nav-btn-left">
+            <span class="icon" id="themeIcon" aria-hidden="true">🌙</span>
+            <span id="themeLabel">Тёмная тема</span>
+          </span>
+        </button>
+        <button type="button" id="navBtnDemo" class="nav-utility-btn">
+          <span class="nav-btn-left">
+            <span class="icon" aria-hidden="true">🔄</span>
+            <span>Демо-данные</span>
+          </span>
+        </button>
+        <button type="button" id="navBtnExport" class="nav-utility-btn">
+          <span class="nav-btn-left">
+            <span class="icon" aria-hidden="true">📥</span>
+            <span>Экспорт CSV</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Основной контент -->
+    <main class="container" id="top">
+      <header class="view-header">
+        <h1>Складской учёт</h1>
+        <div class="view-header-actions">
+          <button type="button" class="btn" id="btnLoadDemo">Демо-данные</button>
+          <button type="button" class="btn" id="btnExportCsv">Экспорт CSV</button>
+          <button type="button" class="btn btn-primary" id="btnAddItem">+ Добавить товар</button>
+        </div>
+      </header>
+
+      <!-- 4 KPI карточки -->
+      <section class="balance-cards" aria-label="Сводка по складу">
+        <div class="card">
+          <div class="kpi-top">
+            <div>
+              <h3>Всего позиций</h3>
+              <div class="amount" id="kpiTotalItems">0</div>
+            </div>
+            <div class="kpi-visual" aria-hidden="true">
+              <svg class="kpi-sparkline" viewBox="0 0 60 28">
+                <polyline fill="none" stroke="#0066ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,22 12,15 22,18 34,9 46,13 58,6" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <div class="kpi-progress-track"><div class="kpi-progress-fill" id="kpiOkBar" style="width: 0%;"></div></div>
+            <span class="kpi-percent" id="kpiOkPct">0%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <div>
+              <h3>Стоимость склада</h3>
+              <div class="amount" id="kpiTotalValue">0 ₽</div>
+            </div>
+            <div class="kpi-visual" title="Доля позиций в норме">
+              <div class="kpi-ring">
+                <svg viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="19" fill="none" stroke="var(--bg-tertiary)" stroke-width="4.5" />
+                  <circle id="kpiDonutArc" cx="24" cy="24" r="19" fill="none" stroke="#0066ff" stroke-width="4.5" stroke-dasharray="0 119.38" stroke-linecap="round" />
+                </svg>
+                <span class="kpi-ring-value" id="kpiDonutText">0%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <div class="kpi-progress-track"><div class="kpi-progress-fill green" style="width: 100%;"></div></div>
+            <span class="kpi-percent" id="kpiCatCount">0 кат.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <div>
+              <h3>Товаров на исходе</h3>
+              <div class="amount" id="kpiLowCount">0</div>
+            </div>
+            <div class="kpi-visual" aria-hidden="true">
+              <svg class="kpi-sparkline" viewBox="0 0 60 28">
+                <polyline fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,10 14,17 26,12 38,21 50,15 58,20" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <div class="kpi-progress-track"><div class="kpi-progress-fill danger" id="kpiLowBar" style="width: 0%;"></div></div>
+            <span class="kpi-percent" id="kpiLowPct">0%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <div>
+              <h3>Единиц на складе</h3>
+              <div class="amount" id="kpiTotalUnits">0</div>
+            </div>
+            <div class="kpi-visual" aria-hidden="true">
+              <svg class="kpi-sparkline" viewBox="0 0 60 28">
+                <polyline fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,20 14,22 26,11 38,16 50,8 58,12" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <div class="kpi-progress-track"><div class="kpi-progress-fill green" id="kpiStockHealthBar" style="width: 0%;"></div></div>
+            <span class="kpi-percent" id="kpiOutText">0 нулей</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Аналитика -->
+      <section class="analytics-grid" aria-label="Аналитика остатков">
+        <div class="panel-card">
+          <h3>Стоимость по категориям</h3>
+          <div class="card-subtitle">Доля каждой категории в общей стоимости запасов</div>
+          <div id="categoryBars"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Контроль минимального порога</h3>
+          <div class="card-subtitle">Позиции с наименьшим запасом относительно порога</div>
+          <div id="thresholdBars"></div>
+        </div>
+      </section>
+
+      <!-- Фильтры -->
+      <section class="filters" aria-label="Поиск и фильтрация">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="search" id="searchInput" placeholder="Поиск по названию или артикулу..." autocomplete="off" />
+          <button type="button" id="btnClearSearch" class="search-clear" title="Очистить" aria-label="Очистить поиск">✕</button>
+        </div>
+
+        <select id="categoryFilter" aria-label="Фильтр по категории">
+          <option value="all">Все категории</option>
+        </select>
+
+        <label class="filter-chip" id="lowOnlyChip">
+          <input type="checkbox" id="lowStockOnly" />
+          <span>Только заканчивающиеся</span>
+        </label>
+
+        <div class="filters-count" id="visibleCountLabel">Показано: 0 из 0</div>
+      </section>
+
+      <!-- Таблица остатков -->
+      <section class="table-panel" aria-label="Таблица товаров">
+        <div class="table-scroll" id="tableScroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="sku">Артикул <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="name">Наименование <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="category">Категория <span class="sort-ind"></span></th>
+                <th class="center sortable" data-sort="qty">Остаток <span class="sort-ind"></span></th>
+                <th class="num sortable" data-sort="price">Цена / ед. <span class="sort-ind"></span></th>
+                <th class="num sortable" data-sort="total">Сумма <span class="sort-ind"></span></th>
+                <th class="center">Статус</th>
+                <th class="center">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-title" id="emptyTitle">Склад пока пуст</div>
+          <p class="empty-desc" id="emptyDesc">Добавьте первый товар вручную или загрузите готовый набор демо-данных для тестирования.</p>
+          <div class="empty-actions" id="emptyActions"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно добавления / редактирования -->
+  <div class="modal-backdrop" id="itemModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Новый товар</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="btnCloseModal" aria-label="Закрыть">✕</button>
+      </div>
+
+      <form id="itemForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="fieldId" />
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="fieldName">Название товара <span class="req">*</span></label>
+              <input type="text" id="fieldName" class="input" placeholder="Кофе в зернах Арабика 1кг" required maxlength="120" />
+              <div class="form-error" id="errName">Укажите название товара</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldSku">Артикул (SKU) <span class="req">*</span></label>
+              <input type="text" id="fieldSku" class="input" placeholder="ART-101" required maxlength="40" />
+              <div class="form-error" id="errSku">Укажите артикул</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldCategory">Категория <span class="req">*</span></label>
+              <input type="text" id="fieldCategory" class="input" list="categorySuggestions" placeholder="Сырье" required maxlength="50" />
+              <datalist id="categorySuggestions">
+                <option value="Сырье"></option>
+                <option value="Расходники"></option>
+                <option value="Упаковка"></option>
+                <option value="Готовая продукция"></option>
+                <option value="Товары"></option>
+              </datalist>
+              <div class="form-error" id="errCategory">Укажите категорию</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldQty">Текущий остаток <span class="req">*</span></label>
+              <input type="number" id="fieldQty" class="input" min="0" step="1" value="0" required />
+              <div class="form-error" id="errQty">Введите число ≥ 0</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldMinQty">Минимальный порог <span class="req">*</span></label>
+              <input type="number" id="fieldMinQty" class="input" min="0" step="1" value="5" required />
+              <div class="form-error" id="errMinQty">Введите число ≥ 0</div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="fieldPrice">Цена за единицу (₽) <span class="req">*</span></label>
+              <input type="number" id="fieldPrice" class="input" min="0" step="0.01" placeholder="1200" required />
+              <div class="form-error" id="errPrice">Введите корректную цену ≥ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnCancelModal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="notification-container" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
